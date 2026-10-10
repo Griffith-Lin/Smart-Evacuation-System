@@ -2,19 +2,19 @@
   <div class="page realtime-page">
     <div class="page-header">
       <div>
-        <div class="page-title-text">吸顶灯实时数据</div>
-        <div class="page-subtitle">单设备实时折线图，连接后端 /api/ws/device-data 获取实时传感器数据</div>
+        <div class="page-title-text">{{ tr("吸顶灯实时数据") }}</div>
+        <div class="page-subtitle">{{ tr("单设备实时折线图，连接后端 /api/ws/device-data 获取实时传感器数据") }}</div>
       </div>
       <div class="header-actions">
-        <el-tag :type="connected ? 'success' : 'info'">{{ connected ? 'WS 已连接' : 'WS 未连接' }}</el-tag>
-        <el-button :type="connected ? 'danger' : 'primary'" @click="toggleWs">{{ connected ? '断开连接' : '连接 WS' }}</el-button>
+        <el-tag :type="connected ? 'success' : 'info'">{{ connected ? tr("WS 已连接") : tr("WS 未连接") }}</el-tag>
+        <el-button :type="connected ? 'danger' : 'primary'" @click="toggleWs">{{ connected ? tr("断开连接") : tr("连接 WS") }}</el-button>
       </div>
     </div>
 
     <div class="panel toolbar">
       <el-form inline>
-        <el-form-item label="设备 ID">
-          <el-select v-model="selectedDeviceId" filterable clearable style="width:420px" placeholder="请选择一个吸顶灯设备">
+        <el-form-item :label='tr("设备 ID")'>
+          <el-select v-model="selectedDeviceId" filterable clearable style="width:420px" :placeholder='tr("请选择一个吸顶灯设备")'>
             <el-option v-for="item in devices" :key="item.deviceId" :label="`${item.deviceId}${item.address ? ` · ${item.address}` : ''}`" :value="item.deviceId" />
           </el-select>
         </el-form-item>
@@ -30,40 +30,40 @@
 
     <div class="panel chart-panel">
       <div class="panel-header">
-        <span class="panel-title">实时折线图</span>
-        <span class="panel-sub">当前设备：{{ selectedDeviceId || '未选择' }} · 已显示 {{ rows.length }} 条</span>
+        <span class="panel-title">{{ tr("实时折线图") }}</span>
+        <span class="panel-sub">{{ tr("当前设备：") }}{{ selectedDeviceId || tr("未选择") }} {{ tr("· 已显示") }} {{ rows.length }} {{ tr("条") }}</span>
       </div>
       <div ref="chartRef" class="chart-box" />
     </div>
 
     <div class="panel">
       <div class="panel-header">
-        <span class="panel-title">最新数据</span>
-        <span class="panel-sub">仅展示当前订阅设备的最新值</span>
+        <span class="panel-title">{{ tr("最新数据") }}</span>
+        <span class="panel-sub">{{ tr("仅展示当前订阅设备的最新值") }}</span>
       </div>
       <el-descriptions :column="4" border>
-        <el-descriptions-item label="时间">{{ latest.time || '—' }}</el-descriptions-item>
-        <el-descriptions-item label="设备ID">{{ latest.deviceId || '—' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
+        <el-descriptions-item :label='tr("时间")'>{{ latest.time || '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("设备ID")'>{{ latest.deviceId || '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("状态")'>
           <el-tag size="small" :type="statusTagType(latest.status)">{{ latest.status || '—' }}</el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="火灾等级">
+        <el-descriptions-item :label='tr("火灾等级")'>
           <el-tag size="small" :type="levelTagType(latest.fusionLevel)">{{ latest.fusionLevel || '—' }}</el-tag>
         </el-descriptions-item>
       </el-descriptions>
 
       <el-divider content-position="left">
-        <span style="font-size:12px;color:var(--el-text-color-secondary)">热成像</span>
+        <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("热成像") }}</span>
       </el-divider>
       <el-descriptions :column="4" border>
-        <el-descriptions-item label="最高温度">{{ latest.tMax ?? '—' }} °C</el-descriptions-item>
-        <el-descriptions-item label="最低温度">{{ latest.tMin ?? '—' }} °C</el-descriptions-item>
-        <el-descriptions-item label="平均温度">{{ latest.tAvg ?? '—' }} °C</el-descriptions-item>
-        <el-descriptions-item label="环境温度">{{ latest.tAmbient ?? '—' }} °C</el-descriptions-item>
-        <el-descriptions-item label="温差">{{ latest.tDelta ?? '—' }} °C</el-descriptions-item>
-        <el-descriptions-item label="升温速率">{{ latest.tRiseRate ?? '—' }} °C/s</el-descriptions-item>
-        <el-descriptions-item label="高温像素数">{{ latest.hotSpotCnt ?? '—' }}</el-descriptions-item>
-        <el-descriptions-item label="火灾概率">
+        <el-descriptions-item :label='tr("最高温度")'>{{ latest.tMax ?? '—' }} °C</el-descriptions-item>
+        <el-descriptions-item :label='tr("最低温度")'>{{ latest.tMin ?? '—' }} °C</el-descriptions-item>
+        <el-descriptions-item :label='tr("平均温度")'>{{ latest.tAvg ?? '—' }} °C</el-descriptions-item>
+        <el-descriptions-item :label='tr("环境温度")'>{{ latest.tAmbient ?? '—' }} °C</el-descriptions-item>
+        <el-descriptions-item :label='tr("温差")'>{{ latest.tDelta ?? '—' }} °C</el-descriptions-item>
+        <el-descriptions-item :label='tr("升温速率")'>{{ latest.tRiseRate ?? '—' }} °C/s</el-descriptions-item>
+        <el-descriptions-item :label='tr("高温像素数")'>{{ latest.hotSpotCnt ?? '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("火灾概率")'>
           <span v-if="latest.probability != null" style="color:var(--el-color-danger);font-weight:600">
             {{ formatPercent(latest.probability) }}
           </span>
@@ -72,7 +72,7 @@
       </el-descriptions>
 
 	  <el-divider content-position="left">
-        <span style="font-size:12px;color:var(--el-text-color-secondary)">气体</span>
+        <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("气体") }}</span>
       </el-divider>
       <el-descriptions :column="4" border>
         <el-descriptions-item label="TVOC">{{ latest.tvoc ?? '—' }} ppb</el-descriptions-item>
@@ -92,37 +92,40 @@
       
       <!-- AQI 等级说明 -->
       <div v-if="latest.aqi != null && latest.aqi !== ''" style="margin-top:8px;padding:8px;background:#f5f7fa;border-radius:4px;font-size:12px;">
-        <strong>AQI 空气质量等级：</strong>
-        <el-tag size="small" type="success" style="margin:0 4px">1=优 🌿</el-tag>
-        <el-tag size="small" type="" style="margin:0 4px">2=良 😊</el-tag>
-        <el-tag size="small" type="warning" style="margin:0 4px">3=中 😐</el-tag>
-        <el-tag size="small" type="danger" style="margin:0 4px">4=差 😷</el-tag>
-        <el-tag size="small" type="danger" plain style="margin:0 4px">5=不健康 ☠️</el-tag>
+        <strong>{{ tr("AQI 空气质量等级：") }}</strong>
+        <el-tag size="small" type="success" style="margin:0 4px">{{ tr("1=优 🌿") }}</el-tag>
+        <el-tag size="small" type="" style="margin:0 4px">{{ tr("2=良 😊") }}</el-tag>
+        <el-tag size="small" type="warning" style="margin:0 4px">{{ tr("3=中 😐") }}</el-tag>
+        <el-tag size="small" type="danger" style="margin:0 4px">{{ tr("4=差 😷") }}</el-tag>
+        <el-tag size="small" type="danger" plain style="margin:0 4px">{{ tr("5=不健康 ☠️") }}</el-tag>
       </div>
 
       <el-divider content-position="left">
-        <span style="font-size:12px;color:var(--el-text-color-secondary)">温湿度</span>
+        <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("温湿度") }}</span>
       </el-divider>
       <el-descriptions :column="4" border>
-        <el-descriptions-item label="温度">{{ latest.temperature ?? '—' }} °C</el-descriptions-item>
-        <el-descriptions-item label="湿度">{{ latest.humidity ?? '—' }} %</el-descriptions-item>
-        <el-descriptions-item label="湿度变化率">{{ latest.humidityRate ?? '—' }} %/s</el-descriptions-item>
+        <el-descriptions-item :label='tr("温度")'>{{ latest.temperature ?? '—' }} °C</el-descriptions-item>
+        <el-descriptions-item :label='tr("湿度")'>{{ latest.humidity ?? '—' }} %</el-descriptions-item>
+        <el-descriptions-item :label='tr("湿度变化率")'>{{ latest.humidityRate ?? '—' }} %/s</el-descriptions-item>
       </el-descriptions>
 
       <el-divider content-position="left">
-        <span style="font-size:12px;color:var(--el-text-color-secondary)">融合结果</span>
+        <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("融合结果") }}</span>
       </el-divider>
       <el-descriptions :column="4" border>
-        <el-descriptions-item label="m(火灾)">{{ latest.mFire != null ? formatNumber(latest.mFire, 3) : '—' }}</el-descriptions-item>
-        <el-descriptions-item label="m(无火灾)">{{ latest.mNoFire != null ? formatNumber(latest.mNoFire, 3) : '—' }}</el-descriptions-item>
-        <el-descriptions-item label="m(不确定)">{{ latest.mUncertain != null ? formatNumber(latest.mUncertain, 3) : '—' }}</el-descriptions-item>
-        <el-descriptions-item label="冲突系数">{{ latest.conflict != null ? formatNumber(latest.conflict, 3) : '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("m(火灾)")'>{{ latest.mFire != null ? formatNumber(latest.mFire, 3) : '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("m(无火灾)")'>{{ latest.mNoFire != null ? formatNumber(latest.mNoFire, 3) : '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("m(不确定)")'>{{ latest.mUncertain != null ? formatNumber(latest.mUncertain, 3) : '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("冲突系数")'>{{ latest.conflict != null ? formatNumber(latest.conflict, 3) : '—' }}</el-descriptions-item>
       </el-descriptions>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
@@ -158,10 +161,10 @@ const cards = computed(() => {
   const level = latest.value.fusionLevel || 'unknown'
   const levelColor = { safe: '#22c55e', watch: '#f59e0b', warning: '#f97316', alarm: '#ef4444' }[level] || '#94a3b8'
   return [
-    { label: '当前设备', value: selectedDeviceId.value || '未选择', color: '#6366f1' },
-    { label: '火灾等级', value: level, color: levelColor },
-    { label: '火灾概率', value: formatPercent(latest.value.probability), color: '#ef4444' },
-    { label: '数据条数', value: rows.value.length, color: '#f59e0b' }
+    { get label() { return tr("当前设备") }, value: selectedDeviceId.value || tr("未选择"), color: '#6366f1' },
+    { get label() { return tr("火灾等级") }, value: level, color: levelColor },
+    { get label() { return tr("火灾概率") }, value: formatPercent(latest.value.probability), color: '#ef4444' },
+    { get label() { return tr("数据条数") }, value: rows.value.length, color: '#f59e0b' }
   ]
 })
 
@@ -174,13 +177,13 @@ function levelTagType(l) {
 
 function aqiText(aqi) {
   const levelMap = {
-    1: '优',
-    2: '良',
-    3: '中',
-    4: '差',
-    5: '不健康'
+    get 1() { return tr("优") },
+    get 2() { return tr("良") },
+    get 3() { return tr("中") },
+    get 4() { return tr("差") },
+    get 5() { return tr("不健康") }
   }
-  return levelMap[aqi] || '未知'
+  return levelMap[aqi] || tr("未知")
 }
 
 function aqiTagType(aqi) {
@@ -252,7 +255,7 @@ function renderChart() {
       const value = item.value !== null && item.value !== undefined ? item.value : '—'
       
       // 根据不同字段类型进行格式化
-      if (item.seriesName === '火灾概率') {
+      if (item.seriesName === tr("火灾概率")) {
         // 火灾概率：保留1位小数 + 百分号
         const probValue = typeof value === 'number' ? parseFloat(value.toFixed(1)) : value
         result += `${item.marker} ${item.seriesName} ${probValue}%<br/>`
@@ -299,7 +302,7 @@ function renderChart() {
     },
     series: [
       {
-        name: '最高温度',
+        get name() { return tr("最高温度") },
         type: 'line',
         smooth: true,
         symbol: 'circle',
@@ -319,7 +322,7 @@ function renderChart() {
         itemStyle: { color: '#f59e0b' }
       },
       {
-        name: '火灾概率',
+        get name() { return tr("火灾概率") },
         type: 'line',
         smooth: true,
         symbol: 'circle',
@@ -351,7 +354,7 @@ function sendSubscribe() {
 
 function connect() {
   if (!selectedDeviceId.value) {
-    ElMessage.warning('请先选择一个设备')
+    ElMessage.warning(tr("请先选择一个设备"))
     return
   }
   if (ws) ws.close()
@@ -379,7 +382,7 @@ function connect() {
       console.warn('解析消息失败:', e)
     }
   }
-  ws.onerror = () => ElMessage.error('WebSocket 连接失败')
+  ws.onerror = () => ElMessage.error(tr("WebSocket 连接失败"))
   ws.onclose = () => {
     connected.value = false
     ws = null
@@ -403,6 +406,8 @@ watch(selectedDeviceId, (val, oldVal) => {
   renderChart()
   if (connected.value && val) connect()
 })
+
+watch(uiLanguage, () => renderChart())
 
 onMounted(async () => {
   await loadDevices()

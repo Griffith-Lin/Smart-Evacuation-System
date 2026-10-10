@@ -1,28 +1,28 @@
 <template>
   <div class="page">
     <div class="page-header">
-      <div class="page-title-text">用户管理</div>
-      <el-button type="primary" :icon="Plus" @click="openAdd">添加用户</el-button>
+      <div class="page-title-text">{{ tr("用户管理") }}</div>
+      <el-button type="primary" :icon="Plus" @click="openAdd">{{ tr("添加用户") }}</el-button>
     </div>
 
     <div class="panel">
       <el-table :data="list" v-loading="loading" stripe>
         <el-table-column prop="id"          label="ID"     width="50" />
-        <el-table-column prop="userAccount" label="账号"   min-width="70" />
-        <el-table-column prop="name"        label="姓名"   width="120" />
-        <el-table-column prop="phone"       label="手机"   width="140" />
-        <el-table-column prop="email"       label="邮箱"   min-width="180" show-overflow-tooltip />
-        <el-table-column label="权限" width="100">
+        <el-table-column prop="userAccount" :label='tr("账号")'   min-width="70" />
+        <el-table-column prop="name"        :label='tr("姓名")'   width="120" />
+        <el-table-column prop="phone"       :label='tr("手机")'   width="140" />
+        <el-table-column prop="email"       :label='tr("邮箱")'   min-width="180" show-overflow-tooltip />
+        <el-table-column :label='tr("权限")' width="100">
           <template #default="{ row }">
             <el-tag size="small" :type="row.identity === 2 ? 'danger' : 'info'" effect="plain">
-              {{ row.identity === 2 ? '超级管理员' : '普通管理员' }}
+              {{ row.identity === 2 ? tr("超级管理员") : tr("普通管理员") }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column :label='tr("操作")' width="120" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button size="small" link type="danger"  @click="handleDelete(row)">删除</el-button>
+            <el-button size="small" link type="primary" @click="openEdit(row)">{{ tr("编辑") }}</el-button>
+            <el-button size="small" link type="danger"  @click="handleDelete(row)">{{ tr("删除") }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -39,46 +39,49 @@
       </div>
     </div>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑用户' : '添加用户'" width="480px" align-center>
+    <el-dialog v-model="dialogVisible" :title="isEdit ? tr(&quot;编辑用户&quot;) : tr(&quot;添加用户&quot;)" width="480px" align-center>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="账号" prop="userAccount">
-          <el-input v-model="form.userAccount" :disabled="isEdit" placeholder="登录账号" />
+        <el-form-item :label='tr("账号")' prop="userAccount">
+          <el-input v-model="form.userAccount" :disabled="isEdit" :placeholder='tr("登录账号")' />
         </el-form-item>
-        <el-form-item label="密码" :prop="isEdit ? '' : 'password'">
+        <el-form-item :label='tr("密码")' :prop="isEdit ? '' : 'password'">
           <el-input v-model="form.password" type="password" show-password
-            :placeholder="isEdit ? '留空不修改' : '请输入密码'" />
+            :placeholder="isEdit ? tr(&quot;留空不修改&quot;) : tr(&quot;请输入密码&quot;)" />
         </el-form-item>
-        <el-form-item label="姓名">
-          <el-input v-model="form.name" placeholder="真实姓名" />
+        <el-form-item :label='tr("姓名")'>
+          <el-input v-model="form.name" :placeholder='tr("真实姓名")' />
         </el-form-item>
         <el-row :gutter="12">
           <el-col :span="12">
-            <el-form-item label="手机">
-              <el-input v-model="form.phone" placeholder="手机号码" />
+            <el-form-item :label='tr("手机")'>
+              <el-input v-model="form.phone" :placeholder='tr("手机号码")' />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="邮箱">
-              <el-input v-model="form.email" placeholder="电子邮箱" />
+            <el-form-item :label='tr("邮箱")'>
+              <el-input v-model="form.email" :placeholder='tr("电子邮箱")' />
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item label="权限">
+        <el-form-item :label='tr("权限")'>
           <el-select v-model="form.identity" style="width:100%">
-            <el-option label="普通管理员" :value="1" />
-            <el-option label="超级管理员" :value="0" />
+            <el-option :label='tr("普通管理员")' :value="1" />
+            <el-option :label='tr("超级管理员")' :value="0" />
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+        <el-button @click="dialogVisible = false">{{ tr("取消") }}</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">{{ tr("保存") }}</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { ref, onMounted } from 'vue'
 import { listAdmins, createAdmin, updateAdmin, deleteAdmin } from '@/api/admin'
 import { ElMessageBox, ElMessage } from 'element-plus'
@@ -96,8 +99,8 @@ const formRef  = ref()
 const form     = ref({ userAccount: '', password: '', name: '', phone: '', email: '', identity: 1 })
 
 const rules = {
-  userAccount: [{ required: true, message: '请输入账号' }],
-  password:    [{ required: true, message: '请输入密码' }],
+  userAccount: [{ required: true, get message() { return tr("请输入账号") } }],
+  password:    [{ required: true, get message() { return tr("请输入密码") } }],
 }
 
 async function load() {
@@ -127,16 +130,20 @@ async function handleSave() {
     const payload = { ...form.value }
     if (isEdit.value && !payload.password) delete payload.password
     isEdit.value ? await updateAdmin(form.value.id, payload) : await createAdmin(payload)
-    ElMessage.success('保存成功')
+    ElMessage.success(tr("保存成功"))
     dialogVisible.value = false
     await load()
   } finally { saving.value = false }
 }
 
 async function handleDelete(row) {
-  await ElMessageBox.confirm(`确定删除用户「${row.userAccount}」？`, '删除确认', { type: 'warning' })
+  await ElMessageBox.confirm(tr("确定删除用户「{0}」？", { "0": row.userAccount }), tr("删除确认"), {
+    confirmButtonText: tr("common.confirm"),
+    cancelButtonText: tr("common.cancel"),
+    type: 'warning'
+  })
   await deleteAdmin(row.id)
-  ElMessage.success('已删除')
+  ElMessage.success(tr("已删除"))
   await load()
 }
 

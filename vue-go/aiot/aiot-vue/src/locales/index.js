@@ -1,8 +1,15 @@
+import { storeToRefs } from 'pinia'
+import { useSettingsStore } from '../stores/settings'
+import { english } from './ui'
+
 // 语言包配置
 export const messages = {
   'zh-CN': {
     // 通用
     common: {
+      center: '中',
+      controlBoard: '控制板',
+      displayBoard: '显示板',
       save: '保存',
       cancel: '取消',
       confirm: '确认',
@@ -18,9 +25,9 @@ export const messages = {
     // 导航菜单
     nav: {
       dashboard: '数据总览',
-      sensors: '传感器',
+      sensors: '指示灯',
       boards: '控制板',
-      signboards: '指示牌',
+      signboards: '显示板',
       alerts: '设备告警',
       notifications: '通知日志',
       reports: '数据报表',
@@ -128,6 +135,9 @@ export const messages = {
   'en-US': {
     // Common
     common: {
+      center: 'Center',
+      controlBoard: 'Control Board',
+      displayBoard: 'Display Board',
       save: 'Save',
       cancel: 'Cancel',
       confirm: 'Confirm',
@@ -137,15 +147,15 @@ export const messages = {
       reset: 'Reset',
       loading: 'Loading...',
       noData: 'No data',
-      operation: 'Operation'
+      operation: english['操作']
     },
     
     // Navigation
     nav: {
       dashboard: 'Dashboard',
-      sensors: 'Sensors',
+      sensors: english['指示灯'],
       boards: 'Control Boards',
-      signboards: 'Signboards',
+      signboards: english['显示板'],
       alerts: 'Device Alerts',
       notifications: 'Notification Logs',
       reports: 'Data Reports',
@@ -155,7 +165,7 @@ export const messages = {
     // Tabs
     tabs: {
       closeCurrent: 'Close Current',
-      closeOther: 'Close Other',
+      closeOther: 'Close Others',
       closeAll: 'Close All',
       refresh: 'Refresh'
     },
@@ -165,8 +175,8 @@ export const messages = {
       language: 'Language',
       theme: 'Theme',
       showTabs: 'Show Tabs Bar',
-      logout: 'Logout',
-      confirmLogout: 'Are you sure to logout?'
+      logout: 'Sign Out',
+      confirmLogout: 'Are you sure you want to sign out?'
     },
     
     // User
@@ -203,7 +213,7 @@ export const messages = {
       elevatorsDisabled: 'Elevators Disabled',
       fireModeTip: 'Fire mode enabled: all elevators disabled, stairs only',
       selectStart: 'Select Start Point',
-      calculatePath: 'Calculate Path',
+      calculatePath: 'Calculate Escape Path',
       calculatePathFire: '🔥 Calculate Escape Path',
       clearPath: 'Clear Path',
       computedIn: (ms, count) => `Computed in ${ms}ms · ${count} paths`,
@@ -213,8 +223,8 @@ export const messages = {
       pleaseSelectStart: 'Please select a start point',
       calcFailed: 'Escape path calculation failed',
       pathCalcFailed: 'Path calculation failed',
-      simulation: 'Simulation',
-      smokeOrigin: 'Smoke Origin',
+      simulation: 'Escape Simulation',
+      smokeOrigin: 'Fire Point',
       start: '▶ Start',
       pause: '⏸ Pause',
       resume: '▶ Resume',
@@ -249,22 +259,19 @@ export const messages = {
 
 // 获取当前语言的翻译
 export function useI18n() {
-  const { language } = useSettingsStore?.() || { language: { value: 'zh-CN' } }
-  
+  const { language } = storeToRefs(useSettingsStore())
+
   return {
-    t: (key) => {
-      const keys = key.split('.')
-      let result = messages[language.value]
-      
-      for (const k of keys) {
-        if (result && result[k]) {
-          result = result[k]
-        } else {
-          return key // 如果找不到翻译，返回原key
-        }
+    language,
+    t: (key, params = {}) => {
+      let result
+      if (Object.hasOwn(english, key)) {
+        result = language.value === 'en-US' ? english[key] : key
+      } else {
+        result = key.split('.').reduce((value, part) => value?.[part], messages[language.value])
       }
-      
-      return result
+      if (typeof result === 'function') return result
+      return String(result ?? key).replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match)
     }
   }
 }

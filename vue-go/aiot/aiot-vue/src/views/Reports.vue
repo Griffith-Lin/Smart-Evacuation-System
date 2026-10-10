@@ -2,27 +2,27 @@
   <div class="page reports-page">
     <div class="page-header report-hero">
       <div>
-        <div class="page-title-text">{{ deviceType === 'ceiling-light' ? '吸顶灯报表' : '指示灯报表' }}</div>
-        <div class="page-subtitle">围绕设备、趋势与告警的统一分析页面，适合查看近时段整体运行情况</div>
+        <div class="page-title-text">{{ deviceType === 'ceiling-light' ? tr("吸顶灯报表") : tr("指示灯报表") }}</div>
+        <div class="page-subtitle">{{ tr("围绕设备、趋势与告警的统一分析页面，适合查看近时段整体运行情况") }}</div>
       </div>
       <div class="hero-actions">
-        <el-button @click="loadAll" :loading="loading">刷新数据</el-button>
-        <el-button type="primary" :icon="Download" @click="handleExport">导出 CSV</el-button>
+        <el-button @click="loadAll" :loading="loading">{{ tr("刷新数据") }}</el-button>
+        <el-button type="primary" :icon="Download" @click="handleExport">{{ tr("导出 CSV") }}</el-button>
       </div>
     </div>
 
     <div class="panel filter-panel">
       <div class="filter-head">
         <div>
-          <div class="panel-title">筛选条件</div>
-          <div class="panel-sub">可按单设备查看，也可以留空看全部设备的聚合表现</div>
+          <div class="panel-title">{{ tr("筛选条件") }}</div>
+          <div class="panel-sub">{{ tr("可按单设备查看，也可以留空看全部设备的聚合表现") }}</div>
         </div>
-        <el-tag type="info">共 {{ overviewList.length }} 台设备进入统计</el-tag>
+        <el-tag type="info">{{ tr("共") }} {{ overviewList.length }} {{ tr("台设备进入统计") }}</el-tag>
       </div>
       <el-form inline class="report-form">
-        <el-form-item :label="deviceType === 'ceiling-light' ? '设备 ID' : '设备 MAC'">
-          <el-select v-model="params.macAddress" clearable filterable style="width: 360px" :placeholder="deviceType === 'ceiling-light' ? '全部设备' : '全部设备'">
-            <el-option label="全部设备" value="" />
+        <el-form-item :label="deviceType === 'ceiling-light' ? tr(&quot;设备 ID&quot;) : tr(&quot;设备 MAC&quot;)">
+          <el-select v-model="params.macAddress" clearable filterable style="width: 360px" :placeholder="deviceType === 'ceiling-light' ? tr(&quot;全部设备&quot;) : tr(&quot;全部设备&quot;)">
+            <el-option :label='tr("全部设备")' value="" />
             <el-option
               v-for="item in sensors"
               :key="deviceType === 'ceiling-light' ? item.deviceId : item.macAddress"
@@ -31,10 +31,10 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="统计范围">
+        <el-form-item :label='tr("统计范围")'>
           <el-segmented v-model="params.hours" :options="hourOptions" />
         </el-form-item>
-        <el-form-item label="趋势字段">
+        <el-form-item :label='tr("趋势字段")'>
           <el-select v-model="trendField" style="width: 160px" @change="loadTrend">
             <el-option v-for="item in trendOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -54,8 +54,8 @@
       <div class="panel chart-panel trend-panel">
         <div class="panel-header">
           <div>
-            <span class="panel-title">趋势分析</span>
-            <span class="panel-sub">{{ currentTrendLabel }} · {{ params.macAddress || '全部设备' }}</span>
+            <span class="panel-title">{{ tr("趋势分析") }}</span>
+            <span class="panel-sub">{{ currentTrendLabel }} · {{ params.macAddress || tr("全部设备") }}</span>
           </div>
         </div>
         <div ref="trendChart" class="chart-box large" />
@@ -64,11 +64,11 @@
       <div class="side-column">
         <div class="panel chart-panel alarm-panel">
           <div class="panel-header">
-            <span class="panel-title">告警趋势</span>
+            <span class="panel-title">{{ tr("告警趋势") }}</span>
             <el-select v-model="alarmDays" size="small" style="width: 100px" @change="loadAlarmStats">
-              <el-option label="7 天" :value="7" />
-              <el-option label="14 天" :value="14" />
-              <el-option label="30 天" :value="30" />
+              <el-option :label='tr("7 天")' :value="7" />
+              <el-option :label='tr("14 天")' :value="14" />
+              <el-option :label='tr("30 天")' :value="30" />
             </el-select>
           </div>
           <div ref="alarmChart" class="chart-box" />
@@ -76,15 +76,15 @@
 
         <div class="panel focus-panel">
           <div class="panel-header">
-            <span class="panel-title">当前聚焦设备</span>
-            <span class="panel-sub">{{ deviceType === 'ceiling-light' ? (currentOverview?.deviceId || '未指定') : (currentOverview?.MacAddress || '未指定') }}</span>
+            <span class="panel-title">{{ tr("当前聚焦设备") }}</span>
+            <span class="panel-sub">{{ deviceType === 'ceiling-light' ? (currentOverview?.deviceId || tr("未指定")) : (currentOverview?.MacAddress || tr("未指定")) }}</span>
           </div>
           <el-descriptions :column="1" border>
-            <el-descriptions-item label="平均温度">{{ formatMetric(currentOverview?.AvgTemp, '°C') }}</el-descriptions-item>
-            <el-descriptions-item label="平均湿度">{{ formatMetric(currentOverview?.AvgHum, '%') }}</el-descriptions-item>
-            <el-descriptions-item label="平均 AQI">{{ formatMetric(currentOverview?.AvgAQI) }}</el-descriptions-item>
-            <el-descriptions-item label="最高温度">{{ formatMetric(currentOverview?.MaxTemp, '°C') }}</el-descriptions-item>
-            <el-descriptions-item label="最低温度">{{ formatMetric(currentOverview?.MinTemp, '°C') }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("平均温度")'>{{ formatMetric(currentOverview?.AvgTemp, '°C') }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("平均湿度")'>{{ formatMetric(currentOverview?.AvgHum, '%') }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("平均 AQI")'>{{ formatMetric(currentOverview?.AvgAQI) }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("最高温度")'>{{ formatMetric(currentOverview?.MaxTemp, '°C') }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("最低温度")'>{{ formatMetric(currentOverview?.MinTemp, '°C') }}</el-descriptions-item>
           </el-descriptions>
         </div>
       </div>
@@ -92,24 +92,24 @@
 
     <div class="panel table-panel">
       <div class="panel-header">
-        <span class="panel-title">设备概览表</span>
-        <span class="panel-sub">展示当前时间范围内各设备的核心统计结果</span>
+        <span class="panel-title">{{ tr("设备概览表") }}</span>
+        <span class="panel-sub">{{ tr("展示当前时间范围内各设备的核心统计结果") }}</span>
       </div>
       <el-table :data="overviewList" stripe>
-        <el-table-column :prop="deviceType === 'ceiling-light' ? 'deviceId' : 'MacAddress'" :label="deviceType === 'ceiling-light' ? '设备 ID' : 'MAC 地址'" min-width="220" show-overflow-tooltip />
-        <el-table-column prop="AvgTemp" label="平均温度" min-width="120">
+        <el-table-column :prop="deviceType === 'ceiling-light' ? 'deviceId' : 'MacAddress'" :label="deviceType === 'ceiling-light' ? tr(&quot;设备 ID&quot;) : tr(&quot;MAC 地址&quot;)" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="AvgTemp" :label='tr("平均温度")' min-width="120">
           <template #default="scope">{{ formatMetric(scope.row.AvgTemp, '°C') }}</template>
         </el-table-column>
-        <el-table-column prop="AvgHum" label="平均湿度" min-width="120">
+        <el-table-column prop="AvgHum" :label='tr("平均湿度")' min-width="120">
           <template #default="scope">{{ formatMetric(scope.row.AvgHum, '%') }}</template>
         </el-table-column>
-        <el-table-column prop="AvgAQI" label="平均 AQI" min-width="120">
+        <el-table-column prop="AvgAQI" :label='tr("平均 AQI")' min-width="120">
           <template #default="scope">{{ formatMetric(scope.row.AvgAQI) }}</template>
         </el-table-column>
-        <el-table-column prop="MaxTemp" label="最高温度" min-width="120">
+        <el-table-column prop="MaxTemp" :label='tr("最高温度")' min-width="120">
           <template #default="scope">{{ formatMetric(scope.row.MaxTemp, '°C') }}</template>
         </el-table-column>
-        <el-table-column prop="MinTemp" label="最低温度" min-width="120">
+        <el-table-column prop="MinTemp" :label='tr("最低温度")' min-width="120">
           <template #default="scope">{{ formatMetric(scope.row.MinTemp, '°C') }}</template>
         </el-table-column>
       </el-table>
@@ -118,6 +118,9 @@
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import * as echarts from 'echarts'
@@ -143,22 +146,23 @@ const alarmChart = ref()
 let tChart = null
 let aChart = null
 let resizeHandler = null
+let trendData = []
 
 const params = ref({ macAddress: '', hours: 24 })
 const hourOptions = [
-  { label: '1小时', value: 1 },
-  { label: '6小时', value: 6 },
-  { label: '24小时', value: 24 },
-  { label: '48小时', value: 48 },
-  { label: '7天', value: 168 }
+  { get label() { return tr("1小时") }, value: 1 },
+  { get label() { return tr("6小时") }, value: 6 },
+  { get label() { return tr("24小时") }, value: 24 },
+  { get label() { return tr("48小时") }, value: 48 },
+  { get label() { return tr("7天") }, value: 168 }
 ]
 const trendOptions = [
-  { label: '温度', value: 'temp', color: '#22c55e' },
-  { label: '湿度', value: 'hum', color: '#3b82f6' },
+  { get label() { return tr("温度") }, value: 'temp', color: '#22c55e' },
+  { get label() { return tr("湿度") }, value: 'hum', color: '#3b82f6' },
   { label: 'AQI', value: 'AQI', color: '#f59e0b' },
   { label: 'TVOC', value: 'TVOC', color: '#8b5cf6' },
-  { label: 'ECO2', value: 'ECO2', color: '#06b6d4' },
-  { label: '电量', value: 'electricity', color: '#ef4444' }
+  { label: 'eCO2', value: 'ECO2', color: '#06b6d4' },
+  { get label() { return tr("电量") }, value: 'electricity', color: '#ef4444' }
 ]
 
 const currentTrend = computed(() => trendOptions.find(item => item.value === trendField.value) || trendOptions[0])
@@ -171,12 +175,12 @@ const summaryCards = computed(() => {
   const maxTemp = total ? Math.max(...overviewList.value.map(item => Number(item.MaxTemp) || 0)) : null
   const avgAqi = total ? overviewList.value.reduce((sum, item) => sum + (Number(item.AvgAQI) || 0), 0) / total : null
   return [
-    { label: '统计设备数', value: total || '—', color: '#6366f1', desc: '当前筛选条件下纳入统计的设备数量' },
-    { label: '时间范围', value: `${params.value.hours}h`, color: '#94a3b8', desc: '当前报表分析窗口' },
-    { label: '综合平均温度', value: formatMetric(avgTemp, '°C'), color: '#ef4444', desc: '对设备平均温度再次汇总' },
-    { label: '综合平均湿度', value: formatMetric(avgHum, '%'), color: '#3b82f6', desc: '便于快速判断环境湿度水平' },
-    { label: '最高温度峰值', value: formatMetric(maxTemp, '°C'), color: '#f97316', desc: '当前范围内的最大温度值' },
-    { label: '综合平均 AQI', value: formatMetric(avgAqi), color: '#f59e0b', desc: '反映整体空气质量变化' }
+    { get label() { return tr("统计设备数") }, value: total || '—', color: '#6366f1', get desc() { return tr("当前筛选条件下纳入统计的设备数量") } },
+    { get label() { return tr("时间范围") }, value: `${params.value.hours}h`, color: '#94a3b8', get desc() { return tr("当前报表分析窗口") } },
+    { get label() { return tr("综合平均温度") }, value: formatMetric(avgTemp, '°C'), color: '#ef4444', get desc() { return tr("对设备平均温度再次汇总") } },
+    { get label() { return tr("综合平均湿度") }, value: formatMetric(avgHum, '%'), color: '#3b82f6', get desc() { return tr("便于快速判断环境湿度水平") } },
+    { get label() { return tr("最高温度峰值") }, value: formatMetric(maxTemp, '°C'), color: '#f97316', get desc() { return tr("当前范围内的最大温度值") } },
+    { get label() { return tr("综合平均 AQI") }, value: formatMetric(avgAqi), color: '#f59e0b', get desc() { return tr("反映整体空气质量变化") } }
   ]
 })
 
@@ -200,6 +204,7 @@ function initCharts() {
   window.addEventListener('resize', resizeHandler)
 }
 function setTrendChart(data) {
+  trendData = data
   if (!tChart) return
   tChart.setOption({
     backgroundColor: 'transparent',
@@ -226,7 +231,7 @@ function setTrendChart(data) {
       left: 48,
       top: 8,
       style: {
-        text: '时间为UTC (Z结尾)，中国标准时间 = UTC+8',
+        get text() { return tr("时间为UTC (Z结尾)，中国标准时间 = UTC+8") },
         fontSize: 12,
         fill: '#94a3b8'
       }
@@ -317,11 +322,13 @@ async function handleExport() {
     a.download = `sensor_report_${Date.now()}.csv`
     a.click()
     URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    ElMessage.success(tr("导出成功"))
   } catch {
-    ElMessage.error('导出失败')
+    ElMessage.error(tr("导出失败"))
   }
 }
+
+watch(uiLanguage, () => setTrendChart(trendData))
 
 watch(() => params.value.hours, () => loadAll())
 watch(() => params.value.macAddress, () => loadAll())

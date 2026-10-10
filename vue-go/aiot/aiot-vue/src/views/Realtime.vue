@@ -2,23 +2,23 @@
   <div class="page realtime-page">
     <div class="page-header">
       <div>
-        <div class="page-title-text">指示灯实时数据</div>
-        <div class="page-subtitle">单设备实时折线图，连接后端 /api/ws/device-data 获取实时传感器数据</div>
+        <div class="page-title-text">{{ tr("指示灯实时数据") }}</div>
+        <div class="page-subtitle">{{ tr("单设备实时折线图，连接后端 /api/ws/device-data 获取实时传感器数据") }}</div>
       </div>
       <div class="header-actions">
-        <el-tag :type="connected ? 'success' : 'info'">{{ connected ? 'WS 已连接' : 'WS 未连接' }}</el-tag>
-        <el-button :type="connected ? 'danger' : 'primary'" @click="toggleWs">{{ connected ? '断开连接' : '连接 WS' }}</el-button>
+        <el-tag :type="connected ? 'success' : 'info'">{{ connected ? tr("WS 已连接") : tr("WS 未连接") }}</el-tag>
+        <el-button :type="connected ? 'danger' : 'primary'" @click="toggleWs">{{ connected ? tr("断开连接") : tr("连接 WS") }}</el-button>
       </div>
     </div>
 
     <div class="panel toolbar">
       <el-form inline>
-        <el-form-item label="设备 MAC">
-          <el-select v-model="selectedMac" filterable clearable style="width:420px" placeholder="请选择一个指示灯 MAC">
+        <el-form-item :label='tr("设备 MAC")'>
+          <el-select v-model="selectedMac" filterable clearable style="width:420px" :placeholder='tr("请选择一个指示灯 MAC")'>
             <el-option v-for="item in sensors" :key="item.macAddress" :label="`${item.macAddress}${item.address ? ` · ${item.address}` : ''}`" :value="item.macAddress" />
           </el-select>
         </el-form-item>
-        <el-form-item label="显示字段">
+        <el-form-item :label='tr("显示字段")'>
           <el-checkbox-group v-model="selectedMetrics" class="metric-check-group">
             <el-checkbox v-for="item in metricOptions" :key="item.value" :label="item.value">{{ item.label }}</el-checkbox>
           </el-checkbox-group>
@@ -35,22 +35,22 @@
 
     <div class="panel chart-panel">
       <div class="panel-header">
-        <span class="panel-title">实时折线图</span>
-        <span class="panel-sub">当前设备：{{ selectedMac || '未选择' }} · 已显示 {{ selectedMetrics.length }} 项 · 最近 {{ rows.length }} 条</span>
+        <span class="panel-title">{{ tr("实时折线图") }}</span>
+        <span class="panel-sub">{{ tr("当前设备：") }}{{ selectedMac || tr("未选择") }} {{ tr("· 已显示") }} {{ selectedMetrics.length }} {{ tr("项 · 最近") }} {{ rows.length }} {{ tr("条") }}</span>
       </div>
       <div ref="chartRef" class="chart-box" />
     </div>
 
     <div class="panel">
       <div class="panel-header">
-        <span class="panel-title">最新数据</span>
-        <span class="panel-sub">仅展示当前订阅设备的最新值</span>
+        <span class="panel-title">{{ tr("最新数据") }}</span>
+        <span class="panel-sub">{{ tr("仅展示当前订阅设备的最新值") }}</span>
       </div>
       <el-descriptions :column="4" border>
-        <el-descriptions-item label="时间">{{ latest.time || '—' }}</el-descriptions-item>
-        <el-descriptions-item label="MAC">{{ latest.macAddress || '—' }}</el-descriptions-item>
-        <el-descriptions-item label="温度">{{ latest.temp ?? '—' }}</el-descriptions-item>
-        <el-descriptions-item label="湿度">{{ latest.humidity ?? '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("时间")'>{{ latest.time || '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("MAC 地址")'>{{ latest.macAddress || '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("温度")'>{{ latest.temp ?? '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("湿度")'>{{ latest.humidity ?? '—' }}</el-descriptions-item>
         <el-descriptions-item label="AQI">
           <span>{{ latest.aqi ?? '—' }}</span>
           <el-tag 
@@ -62,25 +62,28 @@
             {{ aqiText(latest.aqi) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="ECO2">{{ latest.eco2 ?? '—' }}</el-descriptions-item>
+        <el-descriptions-item label="eCO2">{{ latest.eco2 ?? '—' }}</el-descriptions-item>
         <el-descriptions-item label="TVOC">{{ latest.tvoc ?? '—' }}</el-descriptions-item>
-        <el-descriptions-item label="电量">{{ latest.electricity ?? '—' }}</el-descriptions-item>
+        <el-descriptions-item :label='tr("电量")'>{{ latest.electricity ?? '—' }}</el-descriptions-item>
       </el-descriptions>
       
       <!-- AQI 等级说明 -->
       <div v-if="latest.aqi != null && latest.aqi !== ''" style="margin-top:8px;padding:8px;background:#f5f7fa;border-radius:4px;font-size:12px;">
-        <strong>AQI 空气质量等级：</strong>
-        <el-tag size="small" type="success" style="margin:0 4px">1=优 🌿</el-tag>
-        <el-tag size="small" type="" style="margin:0 4px">2=良 😊</el-tag>
-        <el-tag size="small" type="warning" style="margin:0 4px">3=中 😐</el-tag>
-        <el-tag size="small" type="danger" style="margin:0 4px">4=差 😷</el-tag>
-        <el-tag size="small" type="danger" plain style="margin:0 4px">5=不健康 ☠️</el-tag>
+        <strong>{{ tr("AQI 空气质量等级：") }}</strong>
+        <el-tag size="small" type="success" style="margin:0 4px">{{ tr("1=优 🌿") }}</el-tag>
+        <el-tag size="small" type="" style="margin:0 4px">{{ tr("2=良 😊") }}</el-tag>
+        <el-tag size="small" type="warning" style="margin:0 4px">{{ tr("3=中 😐") }}</el-tag>
+        <el-tag size="small" type="danger" style="margin:0 4px">{{ tr("4=差 😷") }}</el-tag>
+        <el-tag size="small" type="danger" plain style="margin:0 4px">{{ tr("5=不健康 ☠️") }}</el-tag>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
@@ -103,32 +106,32 @@ let chart = null
 let resizeHandler = null
 
 const metricOptions = [
-  { label: '温度', value: 'temp', color: '#ef4444', unit: '°C' },
-  { label: '湿度', value: 'humidity', color: '#3b82f6', unit: '%' },
+  { get label() { return tr("温度") }, value: 'temp', color: '#ef4444', unit: '°C' },
+  { get label() { return tr("湿度") }, value: 'humidity', color: '#3b82f6', unit: '%' },
   { label: 'AQI', value: 'aqi', color: '#f59e0b', unit: '' },
-  { label: 'ECO2', value: 'eco2', color: '#8b5cf6', unit: 'ppm' },
+  { label: 'eCO2', value: 'eco2', color: '#8b5cf6', unit: 'ppm' },
   { label: 'TVOC', value: 'tvoc', color: '#10b981', unit: 'ppb' },
-  { label: '电量', value: 'electricity', color: '#06b6d4', unit: '' }
+  { get label() { return tr("电量") }, value: 'electricity', color: '#06b6d4', unit: '' }
 ]
 
 const latest = computed(() => rows.value[0] || {})
 const cards = computed(() => {
   return [
-    { label: '当前设备', value: selectedMac.value || '未选择', color: '#6366f1' },
-    { label: '在线流状态', value: connected.value ? '实时接入中' : '未连接', color: connected.value ? '#22c55e' : '#94a3b8' },
-    { label: '消息条数', value: rows.value.length, color: '#f59e0b' }
+    { get label() { return tr("当前设备") }, value: selectedMac.value || tr("未选择"), color: '#6366f1' },
+    { get label() { return tr("在线流状态") }, value: connected.value ? tr("实时接入中") : tr("未连接"), color: connected.value ? '#22c55e' : '#94a3b8' },
+    { get label() { return tr("消息条数") }, value: rows.value.length, color: '#f59e0b' }
   ]
 })
 
 function aqiText(aqi) {
   const levelMap = {
-    1: '优',
-    2: '良',
-    3: '中',
-    4: '差',
-    5: '不健康'
+    get 1() { return tr("优") },
+    get 2() { return tr("良") },
+    get 3() { return tr("中") },
+    get 4() { return tr("差") },
+    get 5() { return tr("不健康") }
   }
-  return levelMap[aqi] || '未知'
+  return levelMap[aqi] || tr("未知")
 }
 
 function aqiTagType(aqi) {
@@ -212,7 +215,7 @@ function sendSubscribe() {
 }
 function connect() {
   if (!selectedMac.value) {
-    ElMessage.warning('请先选择一个设备')
+    ElMessage.warning(tr("请先选择一个设备"))
     return
   }
   if (ws) ws.close()
@@ -237,7 +240,7 @@ function connect() {
       // ignore invalid message
     }
   }
-  ws.onerror = () => ElMessage.error('WebSocket 连接失败')
+  ws.onerror = () => ElMessage.error(tr("WebSocket 连接失败"))
   ws.onclose = () => {
     connected.value = false
     ws = null
@@ -312,6 +315,8 @@ watch(selectedMac, (val, oldVal) => {
   if (connected.value && val) connect()
 })
 watch(selectedMetrics, () => renderChart(), { deep: true })
+
+watch(uiLanguage, () => renderChart())
 
 onMounted(async () => {
   await loadSensors()

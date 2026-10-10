@@ -3,7 +3,7 @@
     <el-card class="profile-card">
       <template #header>
         <div class="card-header">
-          <span>个人中心</span>
+          <span>{{ tr("个人中心") }}</span>
         </div>
       </template>
       
@@ -21,41 +21,41 @@
         <el-divider />
         
         <div class="info-section">
-          <h4>基本信息</h4>
+          <h4>{{ tr("基本信息") }}</h4>
           <el-descriptions :column="2" border>
-            <el-descriptions-item label="用户名">{{ user.username }}</el-descriptions-item>
-            <el-descriptions-item label="邮箱">{{ user.email }}</el-descriptions-item>
-            <el-descriptions-item label="手机号">{{ user.phone }}</el-descriptions-item>
-            <el-descriptions-item label="部门">{{ user.department }}</el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ user.createTime }}</el-descriptions-item>
-            <el-descriptions-item label="最后登录">{{ user.lastLogin }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("用户名")'>{{ user.username }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("邮箱")'>{{ user.email }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("手机号")'>{{ user.phone }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("部门")'>{{ user.department }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("创建时间")'>{{ user.createTime }}</el-descriptions-item>
+            <el-descriptions-item :label='tr("最后登录")'>{{ user.lastLogin }}</el-descriptions-item>
           </el-descriptions>
         </div>
         
         <el-divider />
         
         <div class="settings-section">
-          <h4>偏好设置</h4>
+          <h4>{{ tr("偏好设置") }}</h4>
           <div class="settings-list">
             <div class="setting-item">
-              <span>语言设置</span>
+              <span>{{ tr("语言设置") }}</span>
               <el-select v-model="language" size="small" style="width: 120px">
                 <el-option label="中文" value="zh-CN" />
                 <el-option label="English" value="en-US" />
               </el-select>
             </div>
             <div class="setting-item">
-              <span>主题模式</span>
+              <span>{{ tr("主题模式") }}</span>
               <el-switch
                 v-model="theme"
-                active-text="夜间"
-                inactive-text="日间"
+                :active-text='tr("夜间")'
+                :inactive-text='tr("日间")'
                 :active-value="'dark'"
                 :inactive-value="'light'"
               />
             </div>
             <div class="setting-item">
-              <span>显示页签栏</span>
+              <span>{{ tr("显示页签栏") }}</span>
               <el-switch v-model="showTabs" />
             </div>
           </div>
@@ -64,8 +64,8 @@
       
       <template #footer>
         <div class="card-footer">
-          <el-button type="primary" @click="saveSettings">保存设置</el-button>
-          <el-button @click="resetSettings">重置</el-button>
+          <el-button type="primary" @click="saveSettings">{{ tr("保存设置") }}</el-button>
+          <el-button @click="resetSettings">{{ tr("重置") }}</el-button>
         </div>
       </template>
     </el-card>
@@ -73,6 +73,9 @@
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { ref, computed } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 import { ElMessage } from 'element-plus'
@@ -81,12 +84,12 @@ const settingsStore = useSettingsStore()
 
 // 用户信息
 const user = ref({
-  name: '管理员',
+  get name() { return tr("管理员") },
   username: 'admin',
-  role: '系统管理员',
+  get role() { return tr("系统管理员") },
   email: 'admin@example.com',
   phone: '13800138000',
-  department: '技术部',
+  get department() { return tr("技术部") },
   createTime: '2024-01-01 10:00:00',
   lastLogin: '2024-03-17 15:30:00',
   avatar: ''
@@ -113,7 +116,7 @@ const showTabs = computed({
 })
 
 const saveSettings = () => {
-  ElMessage.success('设置已保存')
+  ElMessage.success(tr("设置已保存"))
 }
 
 const resetSettings = () => {
@@ -122,7 +125,7 @@ const resetSettings = () => {
   if (!settingsStore.showTabs) {
     settingsStore.toggleTabs()
   }
-  ElMessage.info('设置已重置')
+  ElMessage.info(tr("设置已重置"))
 }
 </script>
 

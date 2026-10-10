@@ -70,7 +70,7 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="zh-CN">中文</el-dropdown-item>
+                <el-dropdown-item command="zh-CN">{{ tr("中文") }}</el-dropdown-item>
                 <el-dropdown-item command="en-US">English</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -102,9 +102,9 @@
             </div>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="profile">Profile</el-dropdown-item>
-                <el-dropdown-item command="settings">Settings</el-dropdown-item>
-                <el-dropdown-item command="logout" :icon="SwitchButton">Logout</el-dropdown-item>
+                <el-dropdown-item command="profile">{{ tr("user.profile") }}</el-dropdown-item>
+                <el-dropdown-item command="settings">{{ tr("user.settings") }}</el-dropdown-item>
+                <el-dropdown-item command="logout" :icon="SwitchButton">{{ tr("settings.logout") }}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -123,7 +123,7 @@
               @click="switchTab(tab)"
               @contextmenu.prevent="onTabContextMenu($event, tab)"
             >
-              <span>{{ tab.title }}</span>
+              <span>{{ tr(tab.title) }}</span>
               <el-icon
                 v-if="tab.closable"
                 class="close-icon"
@@ -140,9 +140,9 @@
               </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="refresh">Refresh</el-dropdown-item>
-                  <el-dropdown-item command="closeOther">Close Others</el-dropdown-item>
-                  <el-dropdown-item command="closeAll">Close All</el-dropdown-item>
+                  <el-dropdown-item command="refresh">{{ tr("tabs.refresh") }}</el-dropdown-item>
+                  <el-dropdown-item command="closeOther">{{ tr("tabs.closeOther") }}</el-dropdown-item>
+                  <el-dropdown-item command="closeAll">{{ tr("tabs.closeAll") }}</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -158,6 +158,9 @@
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { ref, computed, onMounted as onMountedHook, onUnmounted }from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -176,21 +179,21 @@ const collapsed = ref(false)
 const currentTime = ref('')
 
 const navItems = [
-  { path: '/dashboard', label: '数据总览', icon: 'DataBoard' },
-  { path: '/floor-model', label: '楼层模型', icon: 'OfficeBuilding' },
-  { path: '/sensors', label: '指示灯', icon: 'Cpu' },
-  { path: '/realtime', label: '指示灯实时数据', icon: 'Monitor' },
-  { path: '/ceiling-lights', label: '吸顶灯', icon: 'Sunny' },
-  { path: '/ceiling-light-realtime', label: '吸顶灯实时数据', icon: 'Monitor' },
-  { path: '/boards', label: '控制板', icon: 'Grid' },
-  { path: '/signboards', label: '显示板', icon: 'Monitor' },
-  { path: '/alerts', label: '设备告警', icon: 'Bell' },
+  { path: '/dashboard', get label() { return tr("数据总览") }, icon: 'DataBoard' },
+  { path: '/floor-model', get label() { return tr("楼层模型") }, icon: 'OfficeBuilding' },
+  { path: '/sensors', get label() { return tr("指示灯") }, icon: 'Cpu' },
+  { path: '/realtime', get label() { return tr("指示灯实时数据") }, icon: 'Monitor' },
+  { path: '/ceiling-lights', get label() { return tr("吸顶灯") }, icon: 'Sunny' },
+  { path: '/ceiling-light-realtime', get label() { return tr("吸顶灯实时数据") }, icon: 'Monitor' },
+  { path: '/boards', get label() { return tr("控制板") }, icon: 'Grid' },
+  { path: '/signboards', get label() { return tr("显示板") }, icon: 'Monitor' },
+  { path: '/alerts', get label() { return tr("设备告警") }, icon: 'Bell' },
   // { path: '/notifications', label: '通知日志', icon: 'ChatDotRound' },
-  { path: '/reports', label: '数据报表', icon: 'TrendCharts', children: [
-    { path: '/reports/sensor', label: '指示灯报表' },
-    { path: '/reports/ceiling-light', label: '吸顶灯报表' }
+  { path: '/reports', get label() { return tr("数据报表") }, icon: 'TrendCharts', children: [
+    { path: '/reports/sensor', get label() { return tr("指示灯报表") } },
+    { path: '/reports/ceiling-light', get label() { return tr("吸顶灯报表") } }
   ]},
-  { path: '/users', label: '用户管理', icon: 'User' }
+  { path: '/users', get label() { return tr("用户管理") }, icon: 'User' }
 ]
 
 const currentNav = computed(() => 
@@ -244,9 +247,9 @@ const handleLanguageChange = (lang) => {
 const onCommand = async (cmd) => {
   if (cmd === 'logout') {
     try {
-      await ElMessageBox.confirm('Are you sure you want to logout?', 'Confirm', {
-        confirmButtonText: 'OK',
-        cancelButtonText: 'Cancel',
+      await ElMessageBox.confirm(tr('settings.confirmLogout'), tr('common.confirm'), {
+        confirmButtonText: tr('common.confirm'),
+        cancelButtonText: tr('common.cancel'),
         type: 'warning'
       })
       auth.clearAuth()
@@ -267,7 +270,7 @@ const onCommand = async (cmd) => {
 // 更新时间
 const updateTime = () => {
   const now = new Date()
-  currentTime.value = now.toLocaleString('zh-CN', {
+  currentTime.value = now.toLocaleString(uiLanguage.value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

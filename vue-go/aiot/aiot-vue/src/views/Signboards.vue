@@ -1,20 +1,22 @@
 <template>
   <div class="page">
     <div class="page-header">
-      <div class="page-title-text">显示板管理</div>
-      <el-button type="primary" :icon="Plus" @click="openAdd">添加显示板</el-button>
+      <div class="page-title-text">{{ tr("显示板管理") }}</div>
+      <el-button type="primary" :icon="Plus" @click="openAdd">{{ tr("添加显示板") }}</el-button>
     </div>
 
     <div class="panel">
       <el-table :data="pagedList" v-loading="loading" stripe>
         <el-table-column prop="id" label="ID" width="50" />
-        <el-table-column label="MAC 地址" min-width="80">
+        <el-table-column :label='tr("MAC 地址")' min-width="80">
           <template #default="{ row }">
             <span class="mono">{{ row.macAddress }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="address" label="位置" min-width="120" show-overflow-tooltip />
-        <el-table-column label="LED 亮度" width="90" align="center">
+        <el-table-column :label='tr("位置")' min-width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ locationLabel(row.address) }}</template>
+        </el-table-column>
+        <el-table-column :label='tr("LED 亮度")' width="90" align="center">
           <template #default="{ row }">
             <div class="led-cell">
               <div class="led-indicator" :class="{ active: row.led > 0 }" />
@@ -22,40 +24,40 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="蜂鸣器" width="90" align="center">
+        <el-table-column :label='tr("蜂鸣器")' width="90" align="center">
           <template #default="{ row }">
             <el-tag size="small" :type="row.buzzer === 2 ? 'warning' : 'info'" effect="plain">
-              {{ row.buzzer === 2 ? '开' : '关' }}
+              {{ row.buzzer === 2 ? tr("开") : tr("关") }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="火焰传感" width="100" align="center">
+        <el-table-column :label='tr("火焰传感")' width="100" align="center">
           <template #default="{ row }">
             <el-tag size="small" :type="row.flame === 1 ? 'warning' : 'info'" effect="plain">
-              {{ row.flame === 1 ? '开' : '关' }}
+              {{ row.flame === 1 ? tr("开") : tr("关") }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="供电" width="80" align="center">
+        <el-table-column :label='tr("供电")' width="80" align="center">
           <template #default="{ row }">
             <el-tag size="small" :type="row.electricitySwitch === 1 ? 'success' : 'info'" effect="plain">
               {{ row.electricitySwitch === 1 ? 'ON' : 'OFF' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="RGB 颜色" width="110" align="center">
+        <el-table-column :label='tr("RGB 颜色")' width="110" align="center">
           <template #default="{ row }">
             <div class="rgb-dots">
-              <div class="rgb-dot" :style="{ background: rgbToHex(row.rgbLeft) || '#1e3456' }" title="左" />
-              <div class="rgb-dot" :style="{ background: rgbToHex(row.rgbMid) || '#1e3456' }" title="中" />
-              <div class="rgb-dot" :style="{ background: rgbToHex(row.rgbRight) || '#1e3456' }" title="右" />
+              <div class="rgb-dot" :style="{ background: rgbToHex(row.rgbLeft) || '#1e3456' }" :title='tr("左")' />
+              <div class="rgb-dot" :style="{ background: rgbToHex(row.rgbMid) || '#1e3456' }" :title='tr("common.center")' />
+              <div class="rgb-dot" :style="{ background: rgbToHex(row.rgbRight) || '#1e3456' }" :title='tr("右")' />
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column :label='tr("操作")' width="120" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" link type="primary" @click="openEdit(row)">控制</el-button>
-            <el-button size="small" link type="danger" @click="handleDelete(row)">删除</el-button>
+            <el-button size="small" link type="primary" @click="openEdit(row)">{{ tr("控制") }}</el-button>
+            <el-button size="small" link type="danger" @click="handleDelete(row)">{{ tr("删除") }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -73,28 +75,28 @@
     </div>
 
     <!-- 编辑对话框 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑显示板' : '添加显示板'" width="600px" align-center>
+    <el-dialog v-model="dialogVisible" :title="isEdit ? tr(&quot;编辑显示板&quot;) : tr(&quot;添加显示板&quot;)" width="600px" align-center>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-row :gutter="16">
           <el-col :span="12">
-            <el-form-item label="MAC 地址" prop="macAddress">
+            <el-form-item :label='tr("MAC 地址")' prop="macAddress">
               <el-input v-model="form.macAddress" class="mono" placeholder="AA:BB:CC:DD:EE:FF" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="位置地址">
-              <el-input v-model="form.address" placeholder="安装位置" />
+            <el-form-item :label='tr("位置地址")'>
+              <el-input v-model="form.address" :placeholder='tr("安装位置")' />
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-divider content-position="left">
-          <span style="font-size:12px;color:var(--el-text-color-secondary)">显示区域</span>
+          <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("显示区域") }}</span>
         </el-divider>
         <el-row :gutter="16">
           <el-col :span="8">
-            <el-form-item label="左区显示">
-              <el-select v-model="form.displayLeft" style="width:100%" placeholder="请选择显示模式">
+            <el-form-item :label='tr("左区显示")'>
+              <el-select v-model="form.displayLeft" style="width:100%" :placeholder='tr("请选择显示模式")'>
                 <el-option
                     v-for="item in displayOptions"
                     :key="item.value"
@@ -105,8 +107,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="中区显示">
-              <el-select v-model="form.displayMid" style="width:100%" placeholder="请选择显示模式">
+            <el-form-item :label='tr("中区显示")'>
+              <el-select v-model="form.displayMid" style="width:100%" :placeholder='tr("请选择显示模式")'>
                 <el-option
                     v-for="item in displayOptions"
                     :key="item.value"
@@ -117,8 +119,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="右区显示">
-              <el-select v-model="form.displayRight" style="width:100%" placeholder="请选择显示模式">
+            <el-form-item :label='tr("右区显示")'>
+              <el-select v-model="form.displayRight" style="width:100%" :placeholder='tr("请选择显示模式")'>
                 <el-option
                     v-for="item in displayOptions"
                     :key="item.value"
@@ -131,61 +133,64 @@
         </el-row>
 
         <el-divider content-position="left">
-          <span style="font-size:12px;color:var(--el-text-color-secondary)">RGB 颜色</span>
+          <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("RGB 颜色") }}</span>
         </el-divider>
         <el-row :gutter="16">
           <el-col :span="8">
-            <el-form-item label="左区 RGB">
+            <el-form-item :label='tr("左区 RGB")'>
               <el-color-picker v-model="form.rgbLeft" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="中区 RGB">
+            <el-form-item :label='tr("中区 RGB")'>
               <el-color-picker v-model="form.rgbMid" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="右区 RGB">
+            <el-form-item :label='tr("右区 RGB")'>
               <el-color-picker v-model="form.rgbRight" />
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-divider content-position="left">
-          <span style="font-size:12px;color:var(--el-text-color-secondary)">设备控制</span>
+          <span style="font-size:12px;color:var(--el-text-color-secondary)">{{ tr("设备控制") }}</span>
         </el-divider>
         <div class="control-row">
           <div class="control-item">
-            <span class="control-label"><el-icon style="color:#22c55e"><Sunny /></el-icon> LED 灯</span>
+            <span class="control-label"><el-icon style="color:#22c55e"><Sunny /></el-icon> {{ tr("LED 灯") }}</span>
             <el-switch v-model="form.led" :active-value="1" :inactive-value="0" />
           </div>
           <div class="control-item">
-            <span class="control-label"><el-icon style="color:#f59e0b"><Bell /></el-icon> 蜂鸣器</span>
+            <span class="control-label"><el-icon style="color:#f59e0b"><Bell /></el-icon> {{ tr("蜂鸣器") }}</span>
             <el-switch v-model="form.buzzer" :active-value="1" :inactive-value="0" />
           </div>
           <div class="control-item">
-            <span class="control-label"><el-icon style="color:#ef4444"><WarningFilled /></el-icon> 火焰传感</span>
+            <span class="control-label"><el-icon style="color:#ef4444"><WarningFilled /></el-icon> {{ tr("火焰传感") }}</span>
             <el-switch v-model="form.flame" :active-value="1" :inactive-value="0" />
           </div>
           <div class="control-item">
-            <span class="control-label"><el-icon style="color:#6366f1"><Lightning /></el-icon> 供电开关</span>
+            <span class="control-label"><el-icon style="color:#6366f1"><Lightning /></el-icon> {{ tr("供电开关") }}</span>
             <el-switch v-model="form.electricitySwitch" :active-value="1" :inactive-value="0" />
           </div>
         </div>
 
-        <el-form-item label="备注" style="margin-top:12px">
+        <el-form-item :label='tr("备注")' style="margin-top:12px">
           <el-input v-model="form.remark" type="textarea" :rows="2" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+        <el-button @click="dialogVisible = false">{{ tr("取消") }}</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">{{ tr("保存") }}</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { ref, computed, onMounted } from 'vue'
 import { listSignboards, createSignboard, updateSignboard, deleteSignboard } from '@/api/signboard'
 import { ElMessageBox, ElMessage } from 'element-plus'
@@ -204,7 +209,8 @@ const dialogVisible = ref(false)
 const isEdit = ref(false)
 const formRef = ref()
 const form = ref(getDefaultForm())
-const rules = { macAddress: [{ required: true, message: '请输入 MAC 地址' }] }
+const rules = { macAddress: [{ required: true, get message() { return tr("请输入 MAC 地址") } }] }
+const locationLabel = (address) => address ? tr(String(address)) : '—'
 
 // 默认表单数据
 function getDefaultForm() {
@@ -358,12 +364,12 @@ async function handleSave() {
       await createSignboard(saveData)
     }
     
-    ElMessage.success('保存成功')
+    ElMessage.success(tr("保存成功"))
     dialogVisible.value = false
     await load()
   } catch (e) {
     console.error('保存失败:', e)
-    ElMessage.error('保存失败')
+    ElMessage.error(tr("保存失败"))
   } finally {
     saving.value = false
   }
@@ -372,9 +378,13 @@ async function handleSave() {
 // 删除
 async function handleDelete(row) {
   try {
-    await ElMessageBox.confirm(`确定删除显示板 ${row.macAddress}？`, '确认删除', { type: 'warning' })
+    await ElMessageBox.confirm(tr("确定删除显示板 {0}？", { "0": row.macAddress }), tr("确认删除"), {
+      confirmButtonText: tr("common.confirm"),
+      cancelButtonText: tr("common.cancel"),
+      type: 'warning'
+    })
     await deleteSignboard(row.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(tr("删除成功"))
     await load()
   } catch {
     // 用户取消

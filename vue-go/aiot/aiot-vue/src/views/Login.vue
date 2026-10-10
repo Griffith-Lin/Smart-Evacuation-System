@@ -7,14 +7,12 @@
     <div class="login-shell">
       <section class="hero-panel">
         <div class="hero-badge">SMART · SECURE · REALTIME</div>
-        <h1 class="hero-title">AIoT 智能物联网管理平台</h1>
-        <p class="hero-desc">
-          面向传感器、控制板、显示板和告警通知的一体化运维平台，支持实时监测、报表分析与多主题切换。
-        </p>
+        <h1 class="hero-title">{{ tr("AIoT 智能物联网管理平台") }}</h1>
+        <p class="hero-desc"> {{ tr("面向传感器、控制板、显示板和告警通知的一体化运维平台，支持实时监测、报表分析与多主题切换。") }} </p>
         <div class="hero-points">
-          <div class="point"><span class="point-dot" /> WebSocket 实时数据流</div>
-          <div class="point"><span class="point-dot" /> 报表统计与趋势分析</div>
-          <div class="point"><span class="point-dot" /> 夜间 / 日间主题无缝切换</div>
+          <div class="point"><span class="point-dot" /> {{ tr("WebSocket 实时数据流") }}</div>
+          <div class="point"><span class="point-dot" /> {{ tr("报表统计与趋势分析") }}</div>
+          <div class="point"><span class="point-dot" /> {{ tr("夜间 / 日间主题无缝切换") }}</div>
         </div>
       </section>
 
@@ -25,8 +23,8 @@
               <el-icon><Connection /></el-icon>
             </div>
             <div>
-              <h2 class="brand-title">欢迎登录</h2>
-              <p class="brand-sub">请输入账号密码进入系统</p>
+              <h2 class="brand-title">{{ tr("欢迎登录") }}</h2>
+              <p class="brand-sub">{{ tr("请输入账号密码进入系统") }}</p>
             </div>
           </div>
           <el-tooltip :content="settings.themeName">
@@ -39,22 +37,22 @@
 
         <el-form ref="formRef" :model="form" :rules="rules" class="login-form" @keyup.enter="submit">
           <el-form-item prop="userAccount">
-            <el-input v-model="form.userAccount" placeholder="用户账号" size="large" clearable>
+            <el-input v-model="form.userAccount" :placeholder='tr("用户账号")' size="large" clearable>
               <template #prefix><el-icon><User /></el-icon></template>
             </el-input>
           </el-form-item>
 
           <el-form-item prop="password">
-            <el-input v-model="form.password" type="password" placeholder="密码" size="large" show-password>
+            <el-input v-model="form.password" type="password" :placeholder='tr("密码")' size="large" show-password>
               <template #prefix><el-icon><Lock /></el-icon></template>
             </el-input>
           </el-form-item>
 
-          <el-button type="primary" size="large" class="login-btn" :loading="loading" @click="submit">登 录</el-button>
+          <el-button type="primary" size="large" class="login-btn" :loading="loading" @click="submit">{{ tr("登 录") }}</el-button>
         </el-form>
 
         <div class="login-footer">
-          <span>推荐使用现代浏览器访问</span>
+          <span>{{ tr("推荐使用现代浏览器访问") }}</span>
           <span>© {{ year }} AIoT Platform</span>
         </div>
       </section>
@@ -63,6 +61,9 @@
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -82,8 +83,8 @@ const isDark = computed(() => settings.theme === 'dark')
 const redirectPath = computed(() => typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard')
 const form = ref({ userAccount: '', password: '' })
 const rules = {
-  userAccount: [{ required: true, message: '请输入账号', trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+  userAccount: [{ required: true, get message() { return tr("请输入账号") }, trigger: 'blur' }],
+  password: [{ required: true, get message() { return tr("请输入密码") }, trigger: 'blur' }]
 }
 
 async function submit() {
@@ -92,7 +93,7 @@ async function submit() {
   try {
     const res = await login(form.value)
     auth.setAuth(res)
-    ElMessage.success('登录成功')
+    ElMessage.success(tr("登录成功"))
     router.push(redirectPath.value)
   } finally {
     loading.value = false

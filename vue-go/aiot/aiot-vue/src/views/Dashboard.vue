@@ -23,11 +23,11 @@
       <!-- Sensor nodes -->
       <div class="panel sensor-panel">
         <div class="panel-header">
-          <span class="panel-title">指示灯节点状态</span>
-          <span class="panel-sub">实时在线监测</span>
+          <span class="panel-title">{{ tr("指示灯节点状态") }}</span>
+          <span class="panel-sub">{{ tr("实时在线监测") }}</span>
         </div>
         <div v-if="loading" class="center-loading"><el-icon class="spin"><Loading /></el-icon></div>
-        <div v-else-if="sensors.length === 0" class="empty-tip">暂无指示灯数据</div>
+        <div v-else-if="sensors.length === 0" class="empty-tip">{{ tr("暂无指示灯数据") }}</div>
         <div v-else class="sensor-grid">
           <div
             v-for="s in sensors"
@@ -40,7 +40,7 @@
               <span class="node-status-txt">{{ isOnline(s.macAddress) ? 'ONLINE' : 'OFFLINE' }}</span>
             </div>
             <div class="node-mac mono">{{ s.macAddress }}</div>
-            <div class="node-addr">{{ s.address || '未设置地址' }}</div>
+            <div class="node-addr">{{ s.address || tr("未设置地址") }}</div>
           </div>
         </div>
       </div>
@@ -48,11 +48,11 @@
       <!-- Recent alerts -->
       <div class="panel alert-panel">
         <div class="panel-header">
-          <span class="panel-title">最近告警</span>
-          <router-link to="/alerts" class="panel-link">查看全部 →</router-link>
+          <span class="panel-title">{{ tr("最近告警") }}</span>
+          <router-link to="/alerts" class="panel-link">{{ tr("查看全部 →") }}</router-link>
         </div>
         <div v-if="loading" class="center-loading"><el-icon class="spin"><Loading /></el-icon></div>
-        <div v-else-if="alerts.length === 0" class="empty-tip">暂无告警记录</div>
+        <div v-else-if="alerts.length === 0" class="empty-tip">{{ tr("暂无告警记录") }}</div>
         <div v-else class="alert-list">
           <div v-for="a in alerts.slice(0, 8)" :key="a.id" class="alert-row">
             <span class="dot" :class="alertDotClass(a.status)" />
@@ -110,6 +110,9 @@
 </template>
 
 <script setup>
+import { useI18n } from '@/locales'
+const { t: tr, language: uiLanguage } = useI18n()
+
 import { ref, onMounted } from 'vue'
 import { listSensors, getSensorStatus } from '@/api/sensor'
 import { listAlerts } from '@/api/alert'
@@ -127,20 +130,20 @@ const ceilingLights  = ref([])
 const ceilingLightSt = ref({})
 
 const stats = ref([
-  { label: '指示灯总数', value: 0, icon: 'Cpu',        color: '#6366f1' },
-  { label: '在线指示灯', value: 0, icon: 'Connection',  color: '#22c55e' },
-  { label: '控制板总数', value: 0, icon: 'Grid',        color: '#3b82f6' },
-  { label: '吸顶灯总数', value: 0, icon: 'Sunny',       color: '#f97316' },
-  { label: '在线吸顶灯', value: 0, icon: 'Lightning',   color: '#22c55e' },
-  { label: '活跃告警',   value: 0, icon: 'Bell',        color: '#f59e0b' },
+  { get label() { return tr("指示灯总数") }, value: 0, icon: 'Cpu',        color: '#6366f1' },
+  { get label() { return tr("在线指示灯") }, value: 0, icon: 'Connection',  color: '#22c55e' },
+  { get label() { return tr("控制板总数") }, value: 0, icon: 'Grid',        color: '#3b82f6' },
+  { get label() { return tr("吸顶灯总数") }, value: 0, icon: 'Sunny',       color: '#f97316' },
+  { get label() { return tr("在线吸顶灯") }, value: 0, icon: 'Lightning',   color: '#22c55e' },
+  { get label() { return tr("活跃告警") },   value: 0, icon: 'Bell',        color: '#f59e0b' },
 ])
 
 const isOnline = (mac) => sensorSt.value[mac] === 1
 
 function alertDotClass(s) { return ['dot-warning','dot-warn','dot-online'][s] || 'dot-warning' }
 function alertTagType(s)  { return ['warning','','success'][s] || 'warning' }
-function alertStatusLabel(s) { return ['待处理','处理中','已解决'][s] ?? '未知' }
-function alertTypeLabel(t)   { return { 1:'温度异常', 2:'湿度异常', 3:'设备离线', 4:'火焰告警' }[t] || `告警类型${t}` }
+function alertStatusLabel(s) { return [tr("待处理"),tr("处理中"),tr("已解决")][s] ?? tr("未知") }
+function alertTypeLabel(t)   { return { get 1() { return tr("温度异常") }, get 2() { return tr("湿度异常") }, get 3() { return tr("设备离线") }, get 4() { return tr("火焰告警") } }[t] || tr("告警类型{0}", { "0": t }) }
 
 onMounted(async () => {
   try {

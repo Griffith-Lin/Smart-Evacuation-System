@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { english } from '../locales/ui'
 
 // 应用设置存储（语言、主题等）
 export const useSettingsStore = defineStore('settings', () => {
@@ -63,7 +64,8 @@ export const useSettingsStore = defineStore('settings', () => {
   
   // 主题显示名称
   const themeName = computed(() => {
-    return theme.value === 'light' ? '日间模式' : '夜间模式'
+    const label = theme.value === 'light' ? '日间模式' : '夜间模式'
+    return language.value === 'en-US' ? english[label] : label
   })
   
   return {
