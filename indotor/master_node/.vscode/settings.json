@@ -1,0 +1,6 @@
+{
+  "idf.customExtraVars": {},
+  "idf.currentSetup": "D:/sep-idf-5.5/Espressif/frameworks/esp-idf-v5.5.5/",
+  "idf.flashType": "UART",
+  "idf.port": "COM5"
+}
